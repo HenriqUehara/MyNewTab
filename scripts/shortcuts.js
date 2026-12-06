@@ -84,11 +84,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Loads all settings from localStorage and applies them
     function loadSettings() {
-        loadCheckboxState("shortcutsCheckboxState", dom.shortcutsCheckbox);
+        const savedShortcutState = localStorage.getItem("shortcutsCheckboxState");
+        if (savedShortcutState === null) {
+            // First visit: show the dock. Existing saved on/off is left untouched.
+            dom.shortcutsCheckbox.checked = true;
+            dom.shortcuts.style.display = "flex";
+            if (dom.shortcutEditField) dom.shortcutEditField.classList.remove("inactive");
+            if (dom.adaptiveIconField) dom.adaptiveIconField.classList.remove("inactive");
+        } else {
+            loadCheckboxState("shortcutsCheckboxState", dom.shortcutsCheckbox);
+            loadDisplayStatus("shortcutsDisplayStatus", dom.shortcuts);
+            loadActiveStatus("shortcutEditField", dom.shortcutEditField);
+            loadActiveStatus("adaptiveIconField", dom.adaptiveIconField);
+        }
         loadCheckboxState("adaptiveIconToggle", dom.adaptiveIconToggle);
-        loadActiveStatus("shortcutEditField", dom.shortcutEditField);
-        loadActiveStatus("adaptiveIconField", dom.adaptiveIconField);
-        loadDisplayStatus("shortcutsDisplayStatus", dom.shortcuts);
 
         // Apply adaptive icon style if enabled
         if (dom.adaptiveIconToggle.checked) {

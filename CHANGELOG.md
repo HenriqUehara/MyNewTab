@@ -23,6 +23,7 @@ and this project partially follows [Semantic Versioning](https://semver.org/spec
 
 ### Improved
 
+- Shortcut icons now wrap into extra rows as the window shrinks, instead of staying on a single overflowing strip. The dock grows with the row count and yields space to the AI tools row and settings button. Google Apps icons tighten to two columns on small screens. ([@HenriqUehara](https://github.com/HenriqUehara))
 - Introduced collapsible sections in the settings menu for improved organization and easier navigation ([@prem-k-r](https://github.com/prem-k-r)) ([#109](https://github.com/prem-k-r/MaterialYouNewTab/pull/109))
 - Redesigned the theme selector from dropdown to buttons for easier switching between Light, Dark, and System modes ([@prem-k-r](https://github.com/prem-k-r)) ([#112](https://github.com/prem-k-r/MaterialYouNewTab/pull/112))
 - Added expanding animations to todo and Google apps panels and some other minor UI changes ([@prem-k-r](https://github.com/prem-k-r)) ([#118](https://github.com/prem-k-r/MaterialYouNewTab/pull/118))

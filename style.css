@@ -133,7 +133,14 @@
 	--max-shortcut-bar-width: 60vw;
 	--shortcut-bar-gap-and-padding: 10px;
 	--shortcut-size: 50px;
+	--shortcut-rows: 1;
+	--shortcut-row-gap: 1.875rem;
+	--shortcut-column-gap: 2rem;
 	--always-show-dock-background: 0;
+	--ai-tools-max-w: calc(100% - 140px);
+	--menu-button-w: 50px;
+	--bottom-dock-h: calc(var(--shortcut-size) + var(--gap) * 2);
+	--panel-max-h: calc(100vh - 115px);
 
 	/* standard: Smooth start and end */
 	--md-motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
@@ -461,8 +468,8 @@ body[data-bg="wallpaper"] .tooltip-text {
 
 /* Add Separator in Icon Container */
 .icon-container .separator {
-	grid-column: span 3;
-	/* Ensure separator spans across all columns */
+	grid-column: 1 / -1;
+	/* Span every column, including the 2-col cramped grid */
 }
 
 /* Icon Container Styling (Placed Below Dot Icon) */
@@ -1466,7 +1473,7 @@ body #bookmarkButton.bookmark-button.rotate {
 	height: fit-content;
 	/* background-color: #17a638; */
 	/* always leave enough space for the shortcuts bar at the bottom */
-	padding-bottom: calc(var(--shortcut-size) + var(--gap) * 2);
+	padding-bottom: var(--bottom-dock-h);
 }
 
 /* ____________Clock_____________________---- */
@@ -2398,15 +2405,22 @@ html[lang="ur"] .qtRounder2 {
 	display: flex;
 	justify-content: center;
 	width: 100%;
-	height: calc(var(--shortcut-size) + var(--gap) * 2);
+	height: auto;
+	min-height: calc(var(--shortcut-size) + var(--gap) * 2);
+	max-height: calc(
+		var(--shortcut-size) * var(--shortcut-rows) + var(--shortcut-row-gap) *
+			(var(--shortcut-rows) - 1) + var(--gap) + max(var(--gap), 26px)
+	);
 	position: fixed;
 	/* background: gold; */
 	inset-inline-start: 0;
 	inset-inline-end: 0;
 	bottom: 0;
-	overflow: scroll;
+	overflow-x: hidden;
+	overflow-y: auto;
 	scrollbar-width: none;
 	margin: auto;
+	box-sizing: border-box;
 }
 
 #shortcuts-section::-webkit-scrollbar {
@@ -2445,11 +2459,12 @@ html[lang="ur"] .qtRounder2 {
 	pointer-events: auto;
 	transition: transform 0.5s;
 	margin-top: calc(var(--gap) - var(--shortcut-bar-gap-and-padding));
+	max-width: min(100%, var(--max-shortcut-bar-width));
 	max-width: calc(
 		var(--max-shortcut-bar-width) -
 			mod(
 				var(--max-shortcut-bar-width) - var(--shortcut-bar-gap-and-padding),
-				var(--shortcut-size) + var(--shortcut-bar-gap-and-padding)
+				var(--shortcut-size) + var(--shortcut-column-gap)
 			)
 	);
 	display: flex;
@@ -2457,8 +2472,8 @@ html[lang="ur"] .qtRounder2 {
 	padding: var(--shortcut-bar-gap-and-padding);
 	justify-content: center;
 	width: fit-content;
-	/* gap: var(--gap) var(--shortcut-bar-gap-and-padding); */
-	gap: 2rem;
+	column-gap: var(--shortcut-column-gap);
+	row-gap: var(--shortcut-row-gap);
 }
 
 .shortcutsContainer::before {
@@ -4615,16 +4630,18 @@ body[data-bg="wallpaper"] .dropdown-content {
 		margin-inline-end: auto;
 	}
 	.shortcutsContainer {
-		row-gap: 2rem;
+		row-gap: var(--shortcut-row-gap);
 	}
 	#shortcuts-section {
-		padding-inline-start: 30px;
+		padding-inline-start: var(--gap);
 		margin: 0 auto;
-		overflow-x: scroll;
+		overflow-x: hidden;
+		overflow-y: auto;
 		scrollbar-width: none;
 		position: fixed;
-		max-width: 40rem;
+		max-width: 100%;
 		inset-inline-start: 0;
+		inset-inline-end: 0;
 		bottom: 0;
 	}
 }
@@ -4661,18 +4678,27 @@ body[data-bg="wallpaper"] .dropdown-content {
 @media screen and (max-width: 720px) {
 	:root {
 		--gap: 1rem;
+		--shortcut-rows: 3;
+		--shortcut-row-gap: 1.5rem;
+		--shortcut-column-gap: 1.5rem;
 	}
 	#shortcuts-section {
 		position: fixed;
 		bottom: 62px;
 		width: 100%;
 		max-width: none;
-		overflow-x: scroll;
-		overflow-y: clip;
+		padding-inline: 16px;
+		padding-block: 12px 22px;
+		box-sizing: border-box;
+		overflow-x: hidden;
+		overflow-y: auto;
 	}
 	.shortcutsContainer {
-		max-width: none;
-		flex-wrap: nowrap;
+		max-width: min(100%, var(--max-shortcut-bar-width));
+		flex-wrap: wrap;
+		margin-inline: auto;
+		margin-block: 0;
+		padding-block: 0;
 	}
 	#shortcuts-section .wrapper {
 		width: 100%;
@@ -4680,7 +4706,7 @@ body[data-bg="wallpaper"] .dropdown-content {
 	#shortcuts-section:has(~ .menuBar #shortcut_switchcheckbox:checked)
 		.shortcutsContainer {
 		margin-top: 0;
-		flex-wrap: nowrap;
+		flex-wrap: wrap;
 	}
 	.menuBar {
 		--gap: 30px;
@@ -4713,6 +4739,12 @@ body[data-bg="wallpaper"] .dropdown-content {
 }
 
 @media screen and (max-width: 500px) {
+	:root {
+		--shortcut-rows: 4;
+		--shortcut-size: 44px;
+		--shortcut-column-gap: 1.1rem;
+		--shortcut-row-gap: 1.25rem;
+	}
 	body {
 		display: flex;
 		min-height: fit-content;
@@ -4943,21 +4975,28 @@ body[data-bg="wallpaper"] .dropdown-content {
 		}
 	}
 	.shortcutsContainer {
-		margin: 0;
+		margin: 0 auto;
 		width: fit-content;
-		gap: 1.8rem;
-		flex-wrap: nowrap;
-		max-width: unset;
-		padding: 20px 0;
+		column-gap: var(--shortcut-column-gap);
+		row-gap: var(--shortcut-row-gap);
+		flex-wrap: wrap;
+		max-width: min(100%, var(--max-shortcut-bar-width));
+		padding: 12px 0;
 	}
 	#shortcuts-section {
-		padding-left: 30px;
-		overflow-x: scroll;
+		padding-inline: 16px;
+		padding-block: 8px 16px;
+		box-sizing: border-box;
+		overflow-x: hidden;
+		overflow-y: auto;
 		scrollbar-width: none;
 		position: fixed;
 		bottom: 62px;
 		max-width: unset;
 		left: 0;
+		scale: 1;
+		width: 100%;
+		margin-left: 0;
 	}
 	#shortcuts-section .wrapper {
 		width: 100%;
@@ -5715,3 +5754,163 @@ body[data-bg="wallpaper"] .dropdown-content {
 	color: var(--darkColor-dark);
 }
 /* ------------ End of Toast---------- */
+
+/* ==================================================================
+   Responsive layout: shortcut dock reflow
+   ------------------------------------------------------------------
+   Last block in the file so wrap/height win over the earlier
+   breakpoint rules that forced a one-row horizontal scroller.
+
+   scripts/responsive-layout.js measures the AI tools row and the
+   settings button, then sets --max-shortcut-bar-width to the space
+   that is actually free. The bar wraps into extra rows as that
+   width shrinks. --shortcut-rows / --bottom-dock-h follow the
+   rendered row count so the dock grows instead of clipping.
+================================================================== */
+
+@media screen and (min-width: 1201px) and (min-height: 750px) {
+	:root {
+		--shortcut-rows: 2;
+	}
+}
+
+@media screen and (min-width: 1201px) and (min-height: 900px) {
+	:root {
+		--shortcut-rows: 3;
+	}
+}
+
+@media screen and (min-width: 501px) and (max-width: 1200px) {
+	:root {
+		--shortcut-rows: 2;
+		--max-shortcut-bar-width: min(90vw, 100%);
+	}
+}
+
+@media screen and (min-width: 501px) and (max-width: 1200px) and (min-height: 1050px) {
+	:root {
+		--shortcut-rows: 3;
+	}
+}
+
+@media screen and (min-width: 501px) {
+	body {
+		max-width: 100%;
+		overflow-x: hidden;
+	}
+
+	#shortcuts-section .wrapper {
+		width: fit-content;
+		max-width: 100%;
+		flex: 0 0 auto;
+	}
+
+	.aiToolsCont {
+		max-width: var(--ai-tools-max-w);
+	}
+
+	#shortcuts-section {
+		justify-content: safe center;
+		padding-inline: var(--gap);
+	}
+
+	body.bottom-stacked #shortcuts-section {
+		justify-content: safe center;
+		padding-inline: var(--gap);
+		inset-inline-start: 0;
+		inset-inline-end: 0;
+		max-width: 100%;
+		bottom: calc(1.5 * var(--gap) + 50px);
+	}
+
+	.centerDiv {
+		padding-bottom: var(--bottom-dock-h);
+	}
+
+	.rightDiv {
+		max-width: 100%;
+	}
+}
+
+@media screen and (min-width: 501px) and (max-width: 720px) {
+	.centerDiv {
+		margin-bottom: 0;
+	}
+}
+
+@media screen and (min-width: 721px) and (max-width: 1200px) {
+	.centerDiv {
+		max-width: min(100%, 680px);
+	}
+
+	.rightDiv {
+		width: min(640px, calc(100vw - 2 * var(--gap)));
+	}
+
+	#shortcuts-section {
+		width: 100%;
+		max-width: 100%;
+		margin: 0;
+		inset-inline-start: 0;
+		inset-inline-end: 0;
+		padding-inline-start: var(--gap);
+	}
+}
+
+/* Keep the AI chips at their natural size so the row scrolls
+   instead of crushing the last button, and so scrollWidth is true. */
+.aiToolsCont > *,
+.aiToolsCont .toolsCont > * {
+	flex: 0 0 auto;
+}
+
+.todo-container,
+.icon-container {
+	max-width: calc(100vw - 2 * var(--gap));
+	max-height: min(430px, var(--panel-max-h));
+}
+
+.todo-container {
+	grid-template-columns: min(330px, calc(100vw - 2 * var(--gap) - 28px));
+}
+
+body.top-cramped .icon-container {
+	grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+}
+
+body.top-cramped .icon-container .icon-item {
+	min-width: 76px;
+	padding: 8px 4px;
+}
+
+body.top-cramped .icon-container .label {
+	font-size: 0.75rem;
+}
+
+@media screen and (max-width: 500px) {
+	.icon-container {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		width: min(100vw - 2 * var(--gap), 280px);
+	}
+
+	.icon-container .icon-item {
+		min-width: 0;
+		padding: 8px 4px;
+	}
+
+	.shortcutsContainer,
+	#shortcuts-section:has(~ .menuBar #shortcut_switchcheckbox:checked)
+		.shortcutsContainer {
+		flex-wrap: wrap;
+		max-width: min(100%, var(--max-shortcut-bar-width));
+	}
+
+	#shortcuts-section {
+		overflow-x: hidden;
+		overflow-y: auto;
+		height: auto;
+		scale: 1;
+		width: 100%;
+		margin-left: 0;
+	}
+}
